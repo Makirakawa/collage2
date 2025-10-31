@@ -4,7 +4,7 @@ import psycopg2
 from datetime import datetime
 import flet as ft
 
-# --- Настройки подключения к PostgreSQL ---
+
 DB_CONFIG = {
     "host": "localhost",
     "database": "test",
@@ -16,7 +16,7 @@ IMAGES_DIR = "images"
 os.makedirs(IMAGES_DIR, exist_ok=True)
 
 
-# ----------------- БД: подключение и создание таблиц -----------------
+
 def connect_db():
     return psycopg2.connect(**DB_CONFIG)
 
@@ -82,7 +82,7 @@ def create_tables():
             conn.close()
 
 
-# ----------------- Утилиты -----------------
+
 def hash_password(pw: str) -> str:
     return hashlib.sha256(pw.encode("utf-8")).hexdigest()
 
@@ -94,7 +94,7 @@ def safe_update_control(ctrl, page):
         page.update()
 
 
-# ----------------- Регистрация -----------------
+
 def registration_view(page: ft.Page):
     username = ft.TextField(label="Имя пользователя", width=300)
     email = ft.TextField(label="Email", width=300)
@@ -734,50 +734,35 @@ def open_product_form(page: ft.Page, product_id=None):
     page.update()
 
 
-# ----------------- MAIN VIEW -----------------
 def main_view(page: ft.Page):
     page.window.width = 1000
     page.window.height = 600
     role = page.client_storage.get("role") or "guest"
     username = page.client_storage.get("username") or "Пользователь"
-
-    # Определяем роль на русском
     role_names = {
         "guest": "Гость",
         "client": "Клиент",
         "manager": "Менеджер",
         "admin": "Администратор"
     }
-
     title = ft.Text("Список продуктов", size=28, weight=ft.FontWeight.BOLD)
     user_info = ft.Text(f"👤 {username} ({role_names.get(role, role)})", size=16, color=ft.Colors.BLUE_700)
-
-    # Поиск и фильтрация доступны для manager и admin
     search = ft.TextField(label="Поиск", hint_text="по названию, описанию, производителю", expand=True, )
-    supplier_dropdown = ft.Dropdown(label="Поставщик", width=250,
-                                    options=[ft.dropdown.Option(text="Все поставщики", key=0)])
+    supplier_dropdown = ft.Dropdown(label="Поставщик", width=250,options=[ft.dropdown.Option(text="Все поставщики", key=0)])
     asc_btn = ft.ElevatedButton("Цена ↑")
     desc_btn = ft.ElevatedButton("Цена ↓")
-
-    # Скрываем поиск и фильтры для гостя и клиента
     if role in ["guest", "client"]:
         search.visible = False
         supplier_dropdown.visible = False
         asc_btn.visible = False
         desc_btn.visible = False
-
     add_btn = ft.ElevatedButton("Добавить товар")
     orders_btn = ft.ElevatedButton("Заказы", on_click=lambda _: page.go("/orders"))
     logout_btn = ft.ElevatedButton("Выйти")
-
-    # Кнопка добавления товара только для администратора
     if role != "admin":
         add_btn.visible = False
-
-    # Кнопка заказов для менеджера и администратора
     if role not in ["manager", "admin"]:
         orders_btn.visible = False
-
     table = ft.DataTable(
         columns=[
             ft.DataColumn(ft.Text("Фото")),
@@ -797,12 +782,10 @@ def main_view(page: ft.Page):
         ],
         column_spacing=5, width=1000
     )
-
     table_container = ft.Container(
         content=ft.Column([table], scroll=ft.ScrollMode.AUTO),
         padding=15,
     )
-
     current_order = {"order": "ASC"}
 
     def refresh_suppliers():

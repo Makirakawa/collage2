@@ -6,7 +6,7 @@ import flet as ft
 
 from collage2.python_module import open_product_form
 
-# --- Настройки подключения к PostgreSQL ---
+
 DB_CONFIG = {
     "host": "localhost",
     "database": "test",
@@ -18,7 +18,6 @@ IMAGES_DIR = "images"
 os.makedirs(IMAGES_DIR, exist_ok=True)
 
 
-# ----------------- БД: подключение и создание таблиц -----------------
 def connect_db():
     return psycopg2.connect(**DB_CONFIG)
 
@@ -84,7 +83,7 @@ def create_tables():
             conn.close()
 
 
-# ----------------- Утилиты -----------------
+
 def hash_password(pw: str) -> str:
     return hashlib.sha256(pw.encode("utf-8")).hexdigest()
 
@@ -96,7 +95,7 @@ def safe_update_control(ctrl, page):
         page.update()
 
 
-# ----------------- Регистрация -----------------
+
 def registration_view(page: ft.Page):
     username = ft.TextField(label="Имя пользователя", width=300)
     email = ft.TextField(label="Email", width=300)
@@ -179,7 +178,7 @@ def registration_view(page: ft.Page):
     )
 
 
-# ----------------- Логин (с гостем) -----------------
+
 def login_view(page: ft.Page):
     email = ft.TextField(label="Email", width=300)
     password = ft.TextField(label="Пароль", password=True, can_reveal_password=True, width=300)
@@ -250,7 +249,6 @@ def login_view(page: ft.Page):
     )
 
 
-# ----------------- Загрузки / вспомогательные функции -----------------
 def load_suppliers():
     conn = None
     try:
@@ -402,7 +400,7 @@ def save_product_db(data, image_bytes=None, image_filename=None, is_new=True):
             conn.close()
 
 
-# ----------------- Загрузка заказов -----------------
+
 def fetch_orders():
     conn = None
     try:
@@ -467,7 +465,7 @@ def delete_order_db(order_id):
             conn.close()
 
 
-# ----------------- Просмотр заказов -----------------
+
 def orders_view(page: ft.Page):
     role = page.client_storage.get("role") or "guest"
 
@@ -589,17 +587,9 @@ def show_order_details(page: ft.Page, order_id):
     page.update()
 
 
-# ----------------- Открыть форму добавления/редактирования товара -----------------
-# (Функция open_product_form остаётся без изменений — её можно вставить из оригинала.)
-# Для сокращения примера здесь опущена, в реальном файле вставьте полный код open_product_form.
 
-
-# ----------------- MAIN VIEW (РЕФАКТОРИНГ) -----------------
 def main_view(page: ft.Page):
-    """
-    Обновлённый главный вид с фиксированным размером таблицы (примерно 1000x800)
-    и панелью управления справа (рядом с таблицей), чтобы элементы не накладывались.
-    """
+
     page.window.width = 1400
     page.window.height = 900
     page.window.resizable = True
@@ -607,7 +597,6 @@ def main_view(page: ft.Page):
     role = page.client_storage.get("role") or "guest"
     username = page.client_storage.get("username") or "Пользователь"
 
-    # Определяем роль на русском
     role_names = {
         "guest": "Гость",
         "client": "Клиент",
@@ -625,27 +614,24 @@ def main_view(page: ft.Page):
     asc_btn = ft.ElevatedButton("Цена ↑", width=150)
     desc_btn = ft.ElevatedButton("Цена ↓", width=150)
 
-    # Кнопки управления
+
     add_btn = ft.ElevatedButton("Добавить товар", width=320)
     orders_btn = ft.ElevatedButton("Заказы", width=320, on_click=lambda _: page.go("/orders"))
     logout_btn = ft.ElevatedButton("Выйти", width=320)
 
-    # Скрываем некоторые элементы для гостя/клиента
+
     if role in ["guest", "client"]:
         search.visible = False
         supplier_dropdown.visible = False
         asc_btn.visible = False
         desc_btn.visible = False
 
-    # Кнопка добавления товара только для администратора
     if role != "admin":
         add_btn.visible = False
 
-    # Кнопка заказов для менеджера и администратора
     if role not in ["manager", "admin"]:
         orders_btn.visible = False
 
-    # Таблица — фиксированный размер контейнера (примерно 1000x800)
     table = ft.DataTable(
         columns=[
             ft.DataColumn(ft.Text("Фото")),
@@ -667,7 +653,7 @@ def main_view(page: ft.Page):
         width=1000,
     )
 
-    # Контейнер с фиксированными размерами для предотвращения наложений
+
     table_container = ft.Container(
         content=ft.Column([table], tight=True, scroll=ft.ScrollMode.AUTO),
         padding=8,
@@ -677,7 +663,7 @@ def main_view(page: ft.Page):
         bgcolor=ft.Colors.WHITE,
     )
 
-    # Панель управления справа (вертикальная)
+
     control_panel = ft.Column([
         ft.Container(content=ft.Text("Фильтры и управление", weight=ft.FontWeight.BOLD), padding=6),
         search,
@@ -687,10 +673,9 @@ def main_view(page: ft.Page):
         add_btn,
         orders_btn,
         logout_btn,
-        ft.Container(expand=True),  # spacer чтобы кнопки оставались сверху
+        ft.Container(expand=True),
     ], spacing=12, width=320)
 
-    # Обернуть панель в контейнер с прокруткой — чтобы не выходила за границы
     control_container = ft.Container(
         content=control_panel,
         padding=10,
@@ -701,17 +686,17 @@ def main_view(page: ft.Page):
         bgcolor=ft.Colors.GREY_50,
     )
 
-    # Верхняя строка с заголовком и инфо о пользователе
+
     header = ft.Row([
         title,
         ft.Container(expand=True),
         user_info
     ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
 
-    # Основной layout: таблица слева, панель управления справа
+
     main_row = ft.Row([
         table_container,
-        ft.Container(width=20),  # gap
+        ft.Container(width=20),
         control_container,
     ], alignment=ft.MainAxisAlignment.START)
 
@@ -719,7 +704,7 @@ def main_view(page: ft.Page):
 
     view = ft.View(route="/main", controls=[column], padding=20, scroll=ft.ScrollMode.HIDDEN)
 
-    # Вспомогательные переменные/функции для загрузки
+
     current_order = {"order": "ASC"}
 
     def refresh_suppliers():
@@ -858,7 +843,7 @@ def main_view(page: ft.Page):
     add_btn.on_click = on_add
     logout_btn.on_click = on_logout
 
-    # Добавляем в представление и обновляем
+
     page.views.append(view)
     page.update()
 
@@ -868,7 +853,7 @@ def main_view(page: ft.Page):
     return view
 
 
-# ----------------- Маршруты -----------------
+
 def route_change(page: ft.Page):
     page.views.clear()
     if page.route == "/register":
@@ -893,8 +878,6 @@ def view_pop(page: ft.Page, e):
     else:
         page.go("/login")
 
-
-# ----------------- Точка входа -----------------
 def main(page: ft.Page):
     create_tables()
     page.title = "Система управления товарами"
